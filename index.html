@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SI-BMS V6.0 — Sistem Asesmen & Preservasi Jembatan (Pedoman 01/P/BM/2022)</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link id="bmsUtilityFallback" rel="stylesheet" href="utilities-offline.css" media="not all" />
+  <script src="https://cdn.tailwindcss.com/3.4.17" onerror="document.getElementById('bmsUtilityFallback').media='all'"></script>
+  <script>if (!window.tailwind) document.getElementById('bmsUtilityFallback').media='all';</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -15,7 +17,9 @@
   <link rel="stylesheet" href="twin.css" />
 <link rel="stylesheet" href="v6.css" />
 <link rel="manifest" href="manifest.webmanifest" />
-<style>.v5-code{display:block;width:155px;max-width:100%;border:1px solid #cbd5e1;border-radius:5px;background:white;padding:5px;font-size:11px;color:#173451}.v5-invalid{border-color:#dc2626;background:#fff1f2}.v5-panel{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:16px;color:#17243a}.v5-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}.v5-panel label{display:block;font-size:12px;font-weight:600}.v5-panel input,.v5-panel select{display:block;width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:5px;background:white;margin-top:5px}.v5-kpi{padding:10px;background:#f1f5f9;border-radius:7px;font-size:11px}.v5-kpi strong{display:block;font-size:21px;color:#0369a1}.v5-btn{background:#0369a1;color:white;padding:7px 11px;border-radius:6px;font-size:12px;font-weight:600}.v5-muted{font-size:12px;color:#475569}</style></head>
+<style>.v5-code{display:block;width:155px;max-width:100%;border:1px solid #cbd5e1;border-radius:5px;background:white;padding:5px;font-size:11px;color:#173451}.v5-invalid{border-color:#dc2626;background:#fff1f2}.v5-panel{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:16px;color:#17243a}.v5-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}.v5-panel label{display:block;font-size:12px;font-weight:600}.v5-panel input,.v5-panel select{display:block;width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:5px;background:white;margin-top:5px}.v5-kpi{padding:10px;background:#f1f5f9;border-radius:7px;font-size:11px}.v5-kpi strong{display:block;font-size:21px;color:#0369a1}.v5-btn{background:#0369a1;color:white;padding:7px 11px;border-radius:6px;font-size:12px;font-weight:600}.v5-muted{font-size:12px;color:#475569}</style>
+  <link rel="stylesheet" href="responsive.css" />
+</head>
 <body class="min-h-screen flex flex-col">
 
   <!-- Toast Notification -->
@@ -23,8 +27,8 @@
 
   <!-- Top Header & Global Bridge Selector -->
   <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40 shadow-md no-print">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
+    <div class="bms-fluid mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="bms-brand flex items-center gap-3">
         <img src="Logo UGM.png" alt="Logo Instansi" class="w-10 h-10 object-contain" />
         <div>
           <div class="flex items-center gap-2">
@@ -35,7 +39,7 @@
       </div>
 
       <!-- Active Bridge Switcher -->
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="bms-bridge-actions flex flex-wrap items-center gap-2">
         <label for="bridgeSelect" class="text-xs font-medium text-slate-300">Jembatan Aktif:</label>
         <select id="bridgeSelect" class="bg-slate-800 text-white text-xs sm:text-sm rounded-lg px-3 py-2 border border-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-400">
         </select>
@@ -53,29 +57,41 @@
 
     <!-- Main Navigation Menu -->
     <div class="bg-slate-800/90 border-t border-slate-700/80">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex overflow-x-auto custom-scrollbar gap-1 py-1.5" id="mainNavTabs">
+      <div class="bms-mobile-nav bms-fluid">
+        <label for="bmsMobileTab">Menu pemeriksaan</label>
+        <select id="bmsMobileTab" aria-label="Pilih halaman BMS">
+          <option value="konsep">Dashboard</option>
+          <option value="inventarisasi">Pemeriksaan Inventarisasi</option>
+          <option value="rutin">Pemeriksaan Rutin</option>
+          <option value="detail">Pemeriksaan Detail (S,R,K,F,P)</option>
+          <option value="perbaikan">Saran Perbaikan &amp; RAB</option>
+          <option value="printout">Pusat Print-Out Laporan</option>
+          <option value="twin">GIS 3D &amp; Digital Twin</option>
+        </select>
+      </div>
+      <div class="bms-fluid mx-auto px-4 sm:px-6 flex overflow-x-auto custom-scrollbar gap-1 py-1.5" id="mainNavTabs">
         <button type="button" data-tab="konsep" class="nav-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 bg-amber-500 text-slate-950">
           <span>Dashboard</span>
         </button>
         <button type="button" data-tab="inventarisasi" class="nav-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 text-slate-300 hover:bg-slate-700/60">
-          <span>1. Pemeriksaan Inventarisasi</span>
+          <span>Pemeriksaan Inventarisasi</span>
           <span class="px-1.5 py-0.5 text-[10px] rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">Sumber Data + Maps</span>
         </button>
         <button type="button" data-tab="rutin" class="nav-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 text-slate-300 hover:bg-slate-700/60">
-          <span>2. Pemeriksaan Rutin</span>
+          <span>Pemeriksaan Rutin</span>
           <span id="badgeRutinCount" class="px-1.5 py-0.5 text-[10px] rounded bg-amber-500/20 text-amber-300">0 Temuan</span>
         </button>
         <button type="button" data-tab="detail" class="nav-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 text-slate-300 hover:bg-slate-700/60">
-          <span>3. Pemeriksaan Detail (S,R,K,F,P)</span>
+          <span>Pemeriksaan Detail (S,R,K,F,P)</span>
           <span id="badgeDetailNK" class="px-1.5 py-0.5 text-[10px] rounded bg-rose-500/20 text-rose-300">NK: -</span>
         </button>
         <button type="button" data-tab="perbaikan" class="nav-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 text-slate-300 hover:bg-slate-700/60">
-          <span>4. Saran Perbaikan & Estimasi Biaya (RAB)</span>
+          <span>Saran Perbaikan & RAB</span>
           <span id="badgeTotalCost" class="px-1.5 py-0.5 text-[10px] rounded bg-emerald-500/20 text-emerald-300">Rp 0</span>
         </button>
-        <button type="button" data-tab="twin" class="nav-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 text-slate-300 hover:bg-slate-700/60"><span>6. GIS 3D &amp; Digital Twin</span><span class="px-1.5 py-0.5 text-[10px] rounded bg-sky-500/20 text-sky-300">3D</span></button>
+        <button type="button" data-tab="twin" class="nav-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 text-slate-300 hover:bg-slate-700/60"><span>GIS 3D &amp; Digital Twin</span><span class="px-1.5 py-0.5 text-[10px] rounded bg-sky-500/20 text-sky-300">3D</span></button>
         <button type="button" data-tab="printout" class="nav-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 text-slate-300 hover:bg-slate-700/60">
-          <span>5. Pusat Print-Out Laporan (4 Jenis)</span>
+          <span>Pusat Print-Out Laporan</span>
           <span class="px-1.5 py-0.5 text-[10px] rounded bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">Siap Cetak PDF</span>
         </button>
       </div>
@@ -84,7 +100,7 @@
 
   <!-- Persistent Auto-Sync Status Banner -->
   <div class="bg-white border-b border-slate-200 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+    <div class="bms-fluid mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
       <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
         <span class="inline-flex items-center gap-1.5 font-semibold text-slate-800">
           <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
@@ -104,14 +120,14 @@
   </div>
 
   <!-- Main Workspace Container -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <main class="flex-1 bms-fluid w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
 
     <!-- ========================================== -->
     <!-- TAB 0: KONSEP & DASBOR ARSITEKTUR BMS      -->
     <!-- ========================================== -->
     <section id="tab-konsep" class="tab-panel space-y-6">
       <!-- Hero Card with Embedded Generated Bridge Image -->
-      <div class="relative rounded-2xl overflow-hidden shadow-lg border border-slate-200 bg-slate-900">
+      <div class="bms-hero relative rounded-2xl overflow-hidden shadow-lg border border-slate-200 bg-slate-900">
         <img src="Jembatan.png" alt="Infrastruktur Jembatan BMS" class="w-full h-56 sm:h-72 object-cover opacity-55 max-w-full" />
         <div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/75 to-slate-900/30 flex flex-col justify-end p-6 sm:p-8 text-white">
           <div class="max-w-3xl space-y-2">
@@ -268,7 +284,7 @@
               <p class="text-xs text-slate-500">Visualisasi langsung dari hasil asesmen jembatan aktif</p>
             </div>
           </div>
-          <div class="relative h-72">
+          <div class="bms-chart relative h-72">
             <canvas id="dashboardChart"></canvas>
           </div>
         </div>
@@ -433,9 +449,9 @@
                 <div>
                   <label for="invNilaiLaluLintas" class="block font-semibold text-slate-700 mb-1">Nilai Lalu Lintas (BMS)</label>
                   <select id="invNilaiLaluLintas" class="inv-input w-full rounded-lg border border-slate-300 px-3 py-2 bg-white">
-                    <option value="0">0 - Cukup Lebar (Lancar)</option>
-                    <option value="3">3 - Cukup Lebar (Melaju Perlahan)</option>
-                    <option value="5">5 - Sempit (Antre / Berhenti)</option>
+                    <option value="0">Cukup Lebar (Lancar)</option>
+                    <option value="3">Cukup Lebar (Melaju Perlahan)</option>
+                    <option value="5">Sempit (Antre / Berhenti)</option>
                   </select>
                 </div>
                 <div>
@@ -453,14 +469,15 @@
               </h3>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div>
-                  <label for="invTipeBA" class="block font-semibold text-slate-700 mb-1">Kode & Tipe Bangunan Atas (2.400)</label>
+                  <label for="invTipeBA" class="block font-semibold text-slate-700 mb-1">Tipe utama bangunan atas (2.400)</label>
+                  <p class="text-[11px] text-slate-500 mb-1">Model mengikuti TBA per bentang (Bagian 3); gunakan tombol Terapkan tipe utama di Bagian 3 untuk mengubah seluruh bentang.</p>
                   <select id="invTipeBA" class="inv-input w-full rounded-lg border border-slate-300 px-3 py-2 bg-white">
-                    <option value="RBU - Rangka Baja Permanen (Truss)">RBU - Rangka Baja Permanen (Truss)</option>
-                    <option value="GPT - Gelagar Beton Prategang (PCI/I-Girder)">GPT - Gelagar Beton Prategang (PCI/I-Girder)</option>
-                    <option value="GTI - Gelagar Beton Bertulang T-Girder">GTI - Gelagar Beton Bertulang T-Girder</option>
-                    <option value="BKP - Gelagar Komposit Baja-Beton">BKP - Gelagar Komposit Baja-Beton</option>
-                    <option value="BGP - Box Girder Beton Prategang">BGP - Box Girder Beton Prategang</option>
-                    <option value="LBP - Pelengkung Beton / Pasangan Batu">LBP - Pelengkung Beton / Pasangan Batu</option>
+                    <option value="RBU - Rangka Baja Permanen (Truss)">Rangka Baja Permanen (Truss)</option>
+                    <option value="GPT - Gelagar Beton Prategang (PCI/I-Girder)">Gelagar Beton Prategang (PCI/I-Girder)</option>
+                    <option value="GTI - Gelagar Beton Bertulang T-Girder">Gelagar Beton Bertulang T-Girder</option>
+                    <option value="BKP - Gelagar Komposit Baja-Beton">Gelagar Komposit Baja-Beton</option>
+                    <option value="BGP - Box Girder Beton Prategang">Box Girder Beton Prategang</option>
+                    <option value="LBP - Pelengkung Beton / Pasangan Batu">Pelengkung Beton / Pasangan Batu</option>
                   </select>
                 </div>
                 <div>
@@ -536,7 +553,7 @@
               </div>
 
               <!-- Map Container (Leaflet + Interactive Canvas Fallback) -->
-              <div class="relative rounded-xl overflow-hidden border border-slate-300 shadow-inner bg-slate-200 h-64">
+              <div class="bms-inventory-map relative rounded-xl overflow-hidden border border-slate-300 shadow-inner bg-slate-200 h-64">
                 <div id="inventoryMap" class="w-full h-full"></div>
                 <!-- Interactive SVG/Canvas Map Fallback / Overlay Control -->
                 <div id="fallbackMapOverlay" class="hidden absolute inset-0 bg-slate-100 flex flex-col justify-between p-3 cursor-crosshair select-none">
@@ -806,12 +823,12 @@
                         <label for="invMuat4TindakanDarurat" class="block font-semibold text-slate-700 mb-1">4. Tindakan darurat yang sedang/pernah dilakukan di atas jembatan</label>
                         <select id="invMuat4TindakanDarurat" class="inv-a1-input w-full rounded border border-slate-300 px-2.5 py-1.5 bg-white">
                           <option value="Tidak Ada">Tidak Ada Tindakan Darurat</option>
-                          <option value="a. Pembatasan beban">a. Pembatasan beban</option>
-                          <option value="b. Penyokongan/Sangga">b. Penyokongan/Sangga</option>
-                          <option value="c. Penutupan parsial/Sebagian">c. Penutupan parsial/Sebagian</option>
-                          <option value="d. Penutupan penuh">d. Penutupan penuh</option>
-                          <option value="e. Jalan Memutar/detour">e. Jalan Memutar/detour</option>
-                          <option value="f. Jembatan Sementara">f. Jembatan Sementara</option>
+                          <option value="a. Pembatasan beban">Pembatasan beban</option>
+                          <option value="b. Penyokongan/Sangga">Penyokongan/Sangga</option>
+                          <option value="c. Penutupan parsial/Sebagian">Penutupan parsial/Sebagian</option>
+                          <option value="d. Penutupan penuh">Penutupan penuh</option>
+                          <option value="e. Jalan Memutar/detour">Jalan Memutar/detour</option>
+                          <option value="f. Jembatan Sementara">Jembatan Sementara</option>
                         </select>
                       </div>
                       <div>
@@ -842,9 +859,9 @@
                       <div class="sm:col-span-2">
                         <label for="invLL2NilaiLL" class="block font-semibold text-slate-700 mb-1">2. Nilai Lalu-Lintas (Perbandingan lebar jalur jembatan dgn perkerasan pendekat)</label>
                         <select id="invLL2NilaiLL" class="inv-a1-input w-full rounded border border-slate-300 px-2.5 py-1.5 bg-white">
-                          <option value="0">0 — Longgar (kendaraan bebas melintas di atas jembatan)</option>
-                          <option value="3">3 — Cukup lebar (kendaraan melaju perlahan di atas jembatan)</option>
-                          <option value="5">5 — Sempit (kendaraan harus antri atau berhenti)</option>
+                          <option value="0">Longgar (kendaraan bebas melintas di atas jembatan)</option>
+                          <option value="3">Cukup lebar (kendaraan melaju perlahan di atas jembatan)</option>
+                          <option value="5">Sempit (kendaraan harus antri atau berhenti)</option>
                         </select>
                       </div>
                     </div>
@@ -1058,17 +1075,18 @@
                 <div class="flex flex-wrap items-center gap-2 text-xs">
                   <label for="invBag3TipeLintasan" class="font-bold text-slate-700">Tipe Lintasan (Tabel A.4):</label>
                   <select id="invBag3TipeLintasan" class="inv-a1-input rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white font-semibold text-sky-900">
-                    <option value="SL">SL - Sungai lurus</option>
-                    <option value="SM">SM - Sungai meander</option>
-                    <option value="SB">SB - Sungai berjalin</option>
-                    <option value="JN">JN - Jalan</option>
-                    <option value="S/T">S/T - Selat atau teluk</option>
-                    <option value="KA">KA - Kereta api</option>
-                    <option value="L">L - Lain-lain</option>
+                    <option value="SL">Sungai lurus</option>
+                    <option value="SM">Sungai meander</option>
+                    <option value="SB">Sungai berjalin</option>
+                    <option value="JN">Jalan</option>
+                    <option value="S/T">Selat atau teluk</option>
+                    <option value="KA">Kereta api</option>
+                    <option value="L">Lain-lain</option>
                   </select>
                 </div>
               </div>
 
+              <div id="invV7" class="space-y-3 rounded-lg border border-slate-300 p-3 bg-white"></div>
               <div class="v5-panel space-y-2"><p class="v5-muted" id="v5Count"></p><button type="button" id="v5Complete" class="v5-btn">Lengkapi baris bentang dan pilar yang belum ada</button><p class="v5-muted">Kode A.3 menggunakan pilihan kode + uraian. C1 dan C2 disimpan terpisah; asal yang belum diketahui dibiarkan kosong. Baris tambahan tidak mengasumsikan bahan atau dimensi. Data bawaan versi lama merupakan contoh dan wajib diverifikasi sebelum digunakan untuk keputusan teknis.</p></div>
               <!-- TABEL A.5 (Potongan ke-1 dari Bagian ke-3): Bangunan Atas (2.400) per Bentang -->
               <div class="space-y-2">
@@ -1283,6 +1301,7 @@
                 </div>
               </div>
 
+              <div id="invV7Widening" class="space-y-3 rounded-lg border border-slate-300 p-3 bg-white"></div>
               <!-- Tabel A.11 (Potongan ke-3 dari Bagian ke-4): Bangunan Bawah, Aliran Sungai & Jalan Pendekat Pelebaran -->
               <div class="space-y-2 pt-2">
                 <h5 class="text-xs font-extrabold text-slate-900 uppercase">Tabel A.11 (Potongan ke-3 dari Bagian ke-4) — Bangunan Bawah (2.300), Aliran Sungai (2.200) & Jalan Pendekat (2.100) Pelebaran</h5>
@@ -1404,10 +1423,10 @@
               <label for="rutinTindakanDarurat" class="block font-semibold text-slate-700 mb-1">Usulan Tindakan Darurat (Subbab 8.4.1.b)</label>
               <select id="rutinTindakanDarurat" class="w-full rounded border border-slate-300 px-2.5 py-1.5 bg-white">
                 <option value="Tidak Diperlukan">Tidak Diperlukan Tindakan Darurat</option>
-                <option value="Pembatasan Beban">Ya - a) Pembatasan Beban Kendaraan</option>
-                <option value="Penyokongan / Sangga">Ya - b) Penyokongan / Pemasangan Sangga Sementara</option>
-                <option value="Penutupan Parsial / Sebagian">Ya - c) Penutupan Parsial / Sebagian Lajur</option>
-                <option value="Penutupan Penuh">Ya - d) Penutupan Penuh Jembatan</option>
+                <option value="Pembatasan Beban">Ya - Pembatasan Beban Kendaraan</option>
+                <option value="Penyokongan / Sangga">Ya - Penyokongan / Pemasangan Sangga Sementara</option>
+                <option value="Penutupan Parsial / Sebagian">Ya - Penutupan Parsial / Sebagian Lajur</option>
+                <option value="Penutupan Penuh">Ya - Penutupan Penuh Jembatan</option>
               </select>
             </div>
             <div class="bg-white p-3 rounded-lg border border-slate-200">
@@ -1546,9 +1565,9 @@
                 <div>
                   <label class="block font-semibold text-slate-700 mb-1">Nilai Lalu-Lintas (0, 3, atau 5)</label>
                   <select id="rutinA16NilaiLL" class="rutin-a3-input w-full rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white">
-                    <option value="0">0 — Longgar (Lancar tanpa antrean)</option>
-                    <option value="3">3 — Cukup Lebar (Sesekali melambat)</option>
-                    <option value="5">5 — Sempit / Padat (Sering macet/antre)</option>
+                    <option value="0">Longgar (Lancar tanpa antrean)</option>
+                    <option value="3">Cukup Lebar (Sesekali melambat)</option>
+                    <option value="5">Sempit / Padat (Sering macet/antre)</option>
                   </select>
                 </div>
                 <div>
@@ -1752,8 +1771,8 @@
             <div>
               <label for="rutinLevel1" class="block font-semibold text-slate-700 mb-1">Level 1 (Struktur Jembatan)</label>
               <select id="rutinLevel1" class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white">
-                <option value="1.000 - Jembatan">1.000 - Jembatan</option>
-                <option value="1.900 - Lintasan Basah">1.900 - Lintasan Basah</option>
+                <option value="1.000 - Jembatan">Jembatan</option>
+                <option value="1.900 - Lintasan Basah">Lintasan Basah</option>
               </select>
             </div>
 
@@ -1888,12 +1907,12 @@
               <label for="filterRutinLevel2" class="text-slate-600 font-medium">Filter Komponen (Level 2):</label>
               <select id="filterRutinLevel2" class="rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white">
                 <option value="ALL">Semua Komponen Level 2</option>
-                <option value="2.100">2.100 - Jalan Pendekat</option>
-                <option value="2.200">2.200 - Aliran Sungai</option>
-                <option value="2.300">2.300 - Bangunan Bawah</option>
-                <option value="2.400">2.400 - Bangunan Atas</option>
-                <option value="2.700">2.700 - Perlengkapan</option>
-                <option value="2.800">2.800 - Gorong-gorong</option>
+                <option value="2.100">Jalan Pendekat</option>
+                <option value="2.200">Aliran Sungai</option>
+                <option value="2.300">Bangunan Bawah</option>
+                <option value="2.400">Bangunan Atas</option>
+                <option value="2.700">Perlengkapan</option>
+                <option value="2.800">Gorong-gorong</option>
               </select>
             </div>
           </div>
@@ -2223,10 +2242,10 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <select id="prtReportTypeDropdown" aria-label="Pilih Jenis Laporan yang Ingin Dicetak" class="rounded-xl border border-slate-700 bg-slate-800 text-white text-xs sm:text-sm font-bold px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-400">
-              <option value="inventarisasi">1. Laporan Pemeriksaan Inventarisasi</option>
-              <option value="rutin">2. Laporan Pemeriksaan Rutin</option>
-              <option value="detail" selected>3. Laporan Pemeriksaan Detail</option>
-              <option value="rab">4. Laporan Saran Perbaikan &amp; RAB</option>
+              <option value="inventarisasi">Laporan Pemeriksaan Inventarisasi</option>
+              <option value="rutin">Laporan Pemeriksaan Rutin</option>
+              <option value="detail" selected>Laporan Pemeriksaan Detail</option>
+              <option value="rab">Laporan Saran Perbaikan &amp; RAB</option>
             </select>
             <button type="button" id="btnTriggerPrintInviJ" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow transition">
               Cetak / Simpan PDF (Ctrl+P)
@@ -2922,6 +2941,7 @@
             </tbody>
           </table>
 
+          <div id="prtV7Supplement" class="pt-3" style="font-size:9px;white-space:normal"></div>
           <div class="pt-3"><strong>Estimasi umur layan — Bina Marga 2025</strong><p id="v5Print" style="font-size:11px;white-space:normal"></p></div>
           <!-- Dokumentasi 15 Foto Tampilan Jembatan pada Laporan Inventarisasi -->
           <div class="pt-3 space-y-2">
@@ -3248,7 +3268,7 @@
 
   <!-- Footer Copyright -->
   <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 mt-auto no-print">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+    <div class="bms-fluid mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
       <div class="flex items-center gap-2">
         <img src="R.png" alt="Logo Instansi" class="w-6 h-6 object-contain" />
         <span>
@@ -3430,6 +3450,7 @@
   <script src="app.js"></script>
   <script src="v4.js"></script>
   <script src="v5.js"></script>
+  <script src="inventory-v7.js"></script>
   <script src="twin.js"></script>
   <script src="v6.js"></script>
 </body>

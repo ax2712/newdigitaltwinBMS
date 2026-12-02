@@ -1,3 +1,7 @@
+// Display-only label cleanup; the original classification/value is retained.
+function bmsChoiceLabel(label) {
+  return String(label ?? '').replace(/^(?:[A-Z]{1,3}(?:\/[A-Z])?|\d+(?:\.\d+)?(?: [a-z])?)\s+[-–—]\s+/,'').replace(/^(?:[a-z]|\d+)[.)]\s+/,'');
+}
 // =========================================================================
     // 1. KATALOG HIERARKI JEMBATAN BMS (Bab 5.6 & Lampiran B No. 01/P/BM/2022)
     // =========================================================================
@@ -111,6 +115,35 @@
         }
       }
     };
+
+    // Tambahan kelompok L3/L4 yang belum tersedia pada katalog lama (ringkasan pedoman 2022).
+    // Kode legacy tidak diganti otomatis karena riwayat temuan sudah mengacu kepadanya.
+    Object.assign(BMS_HIERARCHY["2.400 - Bangunan Atas"].level3, {
+      "3.420 - Jembatan Pelat": ["4.421 - Pelat beton bertulang", "4.422 - Pelat beton pracetak pratekan", "4.423 - Kabel prategang melintang", "4.424 - Shear key", "4.425 - Perkuatan pelat", "4.426 - Drainase pelat"],
+      "3.430 - Pelengkung": ["4.431 - Pelengkung", "4.432 - Dinding pelengkung", "4.433 - Perkuatan pelengkung", "4.434 - Drainase pelengkung"],
+      "3.440 - Balok Pelengkung": ["4.441 - Balok pelengkung", "4.442 - Pengaku balok pelengkung", "4.446 - Perkuatan balok pelengkung"],
+      "3.460 - Jembatan Beruji Kabel": ["4.461 - Sistem kabel", "4.462 - Sistem penahan kabel", "4.463 - Gelagar melintang", "4.464 - Perkuatan"],
+      "3.470 - Jembatan Gantung": ["4.471 - Sistem kabel", "4.472 - Batang penggantung", "4.473 - Pengaku", "4.474 - Sistem penahan kabel", "4.475 - Perkuatan"],
+      "3.480 - Pilon": ["4.481 - Struktur pilon", "4.482 - Penahan kabel di pilon", "4.483 - Pilon baja", "4.484 - Sambungan pilon baja", "4.485 - Perkuatan pilon", "4.486 - Drainase pilon"],
+      "3.490 - Gelagar Boks": ["4.491 - Struktur gelagar boks", "4.492 - Pengaku gelagar boks", "4.493 - Sambungan gelagar boks", "4.494 - Prategang eksternal", "4.495 - Perkuatan gelagar boks", "4.496 - Drainase gelagar boks"]
+    });
+
+    Object.assign(BMS_HIERARCHY["2.400 - Bangunan Atas"].level3, {
+      "3.620 - Pengaman pengguna": ["4.621 - Sandaran", "4.622 - Tembok pengaman", "4.623 - Pembatas"]
+    });
+    Object.assign(BMS_HIERARCHY["2.700 - Perlengkapan"].level3, {
+      "3.720 - Penerangan": ["4.721 - Sistem penerangan", "4.722 - Tiang penerangan", "4.723 - Penunjang penerangan"],
+      "3.730 - Utilitas": ["4.731 - Listrik", "4.732 - Air minum", "4.733 - Telekomunikasi", "4.734 - Air kotor", "4.735 - Energi", "4.736 - Sambungan", "4.737 - Dudukan"],
+      "3.740 - Pengaman struktur": ["4.741 - Pengendali kelembaban", "4.742 - Penangkal petir", "4.743 - Pengaman korosi", "4.744 - Ventilasi", "4.745 - Penutup"],
+      "3.750 - SMKS": ["4.751 - Sensor struktur", "4.752 - Pengukur kendaraan", "4.753 - Sensor lingkungan", "4.754 - Pendukung", "4.755 - Penyalur data"],
+      "3.760 - Perlengkapan jembatan gerak": ["4.761 - Penggerak", "4.762 - Elektrik", "4.763 - Hidrolik", "4.764 - Mekanis"],
+      "3.770 - Fasilitas pemeriksaan": ["4.771 - Tangga / platform", "4.772 - Lubang masuk", "4.773 - Traveler"]
+    });
+    Object.assign(BMS_HIERARCHY["2.800 - Gorong-gorong"].level3, {
+      "3.820 - Gorong-gorong persegi": ["4.821 - Dinding tegak", "4.822 - Pelat bawah", "4.823 - Pelat atas", "4.824 - Drainase"],
+      "3.830 - Gorong-gorong pipa": ["4.832 - Drainase"],
+      "3.840 - Gorong-gorong pelengkung": ["4.841 - Pelat baja gelombang", "4.842 - Sambungan", "4.843 - Fondasi / dudukan", "4.844 - Drainase"]
+    });
 
     // =========================================================================
     // 2. KATALOG JENIS KERUSAKAN & PEMETAAN SARAN PERBAIKAN + HSPK (Lampiran C & J)
@@ -781,7 +814,7 @@
       try {
         localStorage.setItem(STORAGE_KEY_BRIDGES, JSON.stringify(bridges));
         localStorage.setItem(STORAGE_KEY_ACTIVE_ID, currentBridgeId);
-      } catch (e) {}
+      } catch (e) { console.warn("Penyimpanan BMS gagal", e); if (typeof showToast === "function") showToast("Penyimpanan lokal gagal — ekspor JSON sebelum menutup halaman."); }
     }
 
     let bridges = loadSavedBridges();
@@ -1156,11 +1189,11 @@
       if (!l2Select || !dmgSelect) return;
 
       l2Select.innerHTML = Object.keys(BMS_HIERARCHY)
-        .map(k => `<option value="${k}">${k}</option>`)
+        .map(k => `<option value="${k}">${bmsChoiceLabel(k)}</option>`)
         .join("");
 
       dmgSelect.innerHTML = DAMAGE_CATALOG
-        .map(d => `<option value="${d.code}">${d.label}</option>`)
+        .map(d => `<option value="${d.code}">${bmsChoiceLabel(d.label)}</option>`)
         .join("");
 
       updateLevel3Dropdown();
@@ -1181,7 +1214,7 @@
       const l2Obj = BMS_HIERARCHY[l2Key];
       if (!l2Obj || !l3Select) return;
       const l3Keys = Object.keys(l2Obj.level3);
-      l3Select.innerHTML = l3Keys.map(k => `<option value="${k}">${k}</option>`).join("");
+      l3Select.innerHTML = l3Keys.map(k => `<option value="${k}">${bmsChoiceLabel(k)}</option>`).join("");
       updateLevel4Dropdown();
     }
 
@@ -1192,7 +1225,7 @@
       const l2Obj = BMS_HIERARCHY[l2Key];
       if (!l2Obj || !l2Obj.level3[l3Key] || !l4Select) return;
       const items = l2Obj.level3[l3Key];
-      l4Select.innerHTML = items.map(item => `<option value="${item}">${item}</option>`).join("");
+      l4Select.innerHTML = items.map(item => `<option value="${item}">${bmsChoiceLabel(item)}</option>`).join("");
     }
 
     // =========================================================================
@@ -1360,7 +1393,7 @@
 
           // Bagian ke-3 (Tabel A.4: Potongan Tabel A.5, A.6, A.7)
           bag3TipeLintasan: "SL",
-          spansA5A6: Array.from({ length: Math.max(1, Math.min(5, Number(b.jumlahBentang) || 1)) }, (_, idx) => ({
+          spansA5A6: Array.from({ length: Math.max(1, Math.min(150, Number(b.jumlahBentang) || 1)) }, (_, idx) => ({
             noBentang: `B ${idx + 1}`,
             panjang: Number(((Number(b.panjangTotal) || 46.4) / Math.max(1, Number(b.jumlahBentang) || 1)).toFixed(1)),
             jmlGelagar: (b.tipeBA || "").startsWith("GPT") ? 5 : 2,
@@ -1369,9 +1402,9 @@
             lebarLantai: b.lebarLantai || 4.4,
             lebarTrotoar: b.lebarTrotoar || 1.0,
             ruangBebas: b.clearenceVertikal || 5.0,
-            tba: (b.tipeBA || "").startsWith("GPT") ? "G" : "R",
-            bhn: (b.tipeBA || "").startsWith("GPT") ? "P" : "B",
-            sba: "P",
+            tba: Inv7.parse(b.tipeBA)[0],
+            bhn: Inv7.parse(b.tipeBA)[1],
+            sba: Inv7.parse(b.tipeBA)[2],
             pilonTipe: "-",
             pilonBhn: "-",
             lantai4511Bhn: "T",
@@ -1853,6 +1886,7 @@
         });
       }
       BMSV5.tables();
+      Inv7.tables();
     }
 
     function renderPrintoutLampiranA1() {
@@ -2364,11 +2398,11 @@
             <td class="p-1.5 border border-slate-200"><input type="number" data-drow="${idx}" data-dfield="z" value="${row.z ?? 0}" class="a3-darurat-input w-full rounded border border-slate-300 px-1 py-1 font-mono text-center bg-white" /></td>
             <td class="p-1.5 border border-slate-200">
               <select data-drow="${idx}" data-dfield="usulan" class="a3-darurat-input w-full rounded border border-slate-300 px-1.5 py-1 bg-white">
-                <option value="a. Pembatasan beban" ${row.usulan && row.usulan.startsWith("a.") ? "selected" : ""}>a. Pembatasan beban</option>
-                <option value="b. Penyokongan/Sangga (shoring)" ${row.usulan && row.usulan.startsWith("b.") ? "selected" : ""}>b. Penyokongan/Sangga (shoring)</option>
-                <option value="c. Penutupan parsial/Sebagian (partial closure)" ${row.usulan && row.usulan.startsWith("c.") ? "selected" : ""}>c. Penutupan parsial/Sebagian</option>
+                <option value="a. Pembatasan beban" ${row.usulan && row.usulan.startsWith("a.") ? "selected" : ""}>Pembatasan beban</option>
+                <option value="b. Penyokongan/Sangga (shoring)" ${row.usulan && row.usulan.startsWith("b.") ? "selected" : ""}>Penyokongan/Sangga (shoring)</option>
+                <option value="c. Penutupan parsial/Sebagian (partial closure)" ${row.usulan && row.usulan.startsWith("c.") ? "selected" : ""}>Penutupan parsial/Sebagian</option>
                 <option value="d. Penutupan penuh (full closure)" ${row.usulan && row.usulan.startsWith("d.") ? "selected" : ""}>d. Penutupan penuh (full closure)</option>
-                <option value="e. Jalan Memutar (detour)" ${row.usulan && row.usulan.startsWith("e.") ? "selected" : ""}>e. Jalan Memutar (detour)</option>
+                <option value="e. Jalan Memutar (detour)" ${row.usulan && row.usulan.startsWith("e.") ? "selected" : ""}>Jalan Memutar (detour)</option>
                 <option value="f. Jembatan Sementara (temporary bridge)" ${row.usulan && row.usulan.startsWith("f.") ? "selected" : ""}>f. Jembatan Sementara</option>
               </select>
             </td>
@@ -2533,6 +2567,7 @@
       document.getElementById("invLHR").value = b.lhr;
       document.getElementById("invNilaiLaluLintas").value = b.nilaiLaluLintas;
       document.getElementById("invBebanMuatan").value = b.bebanMuatan;
+      Inv7.fillMain(b);
       document.getElementById("invTipeBA").value = b.tipeBA;
       document.getElementById("invTipeLantai").value = b.tipeLantai;
       document.getElementById("invTipeBB").value = b.tipeBB;
@@ -3303,6 +3338,7 @@
       }).join("") || `<tr><td colspan="8" class="text-center">-</td></tr>`;
 
       renderPrintoutLampiranA1();
+      Inv7.print(getCurrentBridge());
       renderPrintoutLampiranA3();
       document.getElementById("prtLevel1Body").innerHTML = `<tr>
         <td>1.000</td>
@@ -3456,7 +3492,7 @@
       }
       sel.innerHTML = b.defects.map((d, idx) => {
         const dmg = getDamageInfo(d.damageCode);
-        return `<option value="${d.id}">#${idx + 1} — ${d.level4} (${d.apb || d.lokasi}) : ${d.customDamageLabel || dmg.label}</option>`;
+        return `<option value="${d.id}">${bmsChoiceLabel(d.level4)} (${d.apb || d.lokasi}) : ${bmsChoiceLabel(d.customDamageLabel || dmg.label)}</option>`;
       }).join("");
       if (prevVal && b.defects.some(d => d.id === prevVal)) {
         sel.value = prevVal;
@@ -3857,11 +3893,15 @@
     // =========================================================================
     function switchTab(tabId) {
       activeTab = tabId;
+      const mobileNav = document.getElementById("bmsMobileTab");
+      if (mobileNav) mobileNav.value = tabId;
       document.querySelectorAll(".tab-panel").forEach(panel => {
         panel.classList.toggle("hidden", panel.id !== `tab-${tabId}`);
       });
       document.querySelectorAll(".nav-tab-btn").forEach(btn => {
         const isCurrent = btn.getAttribute("data-tab") === tabId;
+        if (isCurrent) btn.setAttribute("aria-current", "page");
+        else btn.removeAttribute("aria-current");
         btn.className = isCurrent
           ? "nav-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 bg-amber-500 text-slate-950 shadow-sm"
           : "nav-tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 text-slate-300 hover:bg-slate-700/60";
@@ -3882,12 +3922,29 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       BMSV5.bind();
+      Inv7.init();
       initRutinDropdowns();
       populateBridgeSelector();
       populateInventoryForm();
       initMap();
       renderAllViews();
 
+      // Responsive navigation uses the existing tab switcher and data state.
+      const mobileNav = document.getElementById("bmsMobileTab");
+      if (mobileNav) {
+        mobileNav.value = activeTab;
+        mobileNav.addEventListener("change", () => switchTab(mobileNav.value));
+      }
+      const currentNav = document.querySelector(`.nav-tab-btn[data-tab="${activeTab}"]`);
+      if (currentNav) currentNav.setAttribute("aria-current", "page");
+      const inventoryMap = document.getElementById("inventoryMap");
+      if (inventoryMap && typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(() => {
+          if (mapInstance && activeTab === "inventarisasi" && inventoryMap.clientWidth && inventoryMap.clientHeight) {
+            mapInstance.invalidateSize({ pan: false, debounceMoveend: true });
+          }
+        }).observe(inventoryMap);
+      }
       // Navigation tabs
       document.querySelectorAll(".nav-tab-btn").forEach(btn => {
         btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));

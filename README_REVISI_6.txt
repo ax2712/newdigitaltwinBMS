@@ -1,0 +1,3 @@
+BMS Revisi 6 — Clean Labels
+Label pilihan inventarisasi, klasifikasi elemen dan kerusakan, tindakan serta menu navigasi dirapikan tanpa prefiks nomor/kode. Nilai option, katalog kode, struktur data dan logika Digital Twin tetap dipertahankan. Angka teknis (NK, S/R/K/F/P, dimensi, identitas objek) dan kode pada laporan/form manual tidak dihapus. Kode lama yang belum dikenal ditampilkan sebagai pilihan yang perlu verifikasi; nilai asli tetap tersimpan.
+Validasi: seluruh nilai  pilihan HTML statis sama dengan Revisi 5; pemeriksaan sintaks JS lulus; tes generator 19 kategori lulus. Pengujian browser end-to-end tidak terlaksana karena navigasi Chromium diblokir kebijakan lingkungan. Cadangkan data lokal sebelum mengganti lokasi folder. Ekstrak ZIP dan buka index.html.
